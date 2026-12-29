@@ -95,7 +95,7 @@ h1,h2,h3,h4,.intro,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.04
 .nickname{font-size:clamp(15px,1.18vw,19px);margin-top:9px;color:var(--text);line-height:1.42;text-wrap:balance}
 .nickname strong{color:var(--ink)}
 .nickname-reading{white-space:nowrap}
-.nickname .ipa{font-size:.9em;color:var(--muted)}
+.nickname .ipa{font-size:clamp(11px,.78em,14px);color:var(--muted)}
 .affiliation{justify-self:end;padding-right:clamp(0px,2.1vw,32px)}
 .identity{font-size:clamp(15px,1.16vw,19px);line-height:1.5;color:var(--text)}
 .identity div>*{display:block}
