@@ -359,6 +359,14 @@ html:lang(zh) .design-vision{line-height:1.42;letter-spacing:0}
 #community .drawing-sheet .photo{background:#303030}
 #shiliu .photo-stage,#yuzhang .photo-stage{aspect-ratio:16/9}
 #shiliu .photo img{object-fit:contain}
+/* Match the framing of the four Shiliu renders across all three views. */
+#gallery .viewer-frame:has(.viewer[data-image^="shiliu-"]),
+#gallery .thumbs button[data-key^="shiliu-"]{overflow:hidden}
+#shiliu .photo img:not([data-image="shiliu-plans"]),
+#gallery .viewer[data-image^="shiliu-"]:not([data-image="shiliu-plans"]),
+#gallery .thumbs button[data-key^="shiliu-"]:not([data-key="shiliu-plans"]) img{
+  transform-origin:right center;transform:scale(1.17)
+}
 #community .photo-stage{aspect-ratio:1.8}
 #kindergarten .photo-stage{aspect-ratio:1.8}
 #gallery .thumbs img[data-drawing]{object-fit:contain;background:white}
