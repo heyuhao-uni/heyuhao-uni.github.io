@@ -656,8 +656,10 @@ img,video,.front-enter,.brand,.reel-stage,.photo,.chevron,.thumbs button,#reel-p
 #cv .cv-date{grid-area:2/2;color:var(--muted);padding:0}
 .cv-extra{grid-column:1/-1;max-width:100%;font-size:clamp(15px,1.1vw,17px);line-height:1.54;color:var(--muted)}
 .cv-desc{max-width:78ch;text-wrap:pretty}
-.cv-desc .mentor{color:var(--ink);text-decoration:underline;text-underline-offset:.25em;text-decoration-color:color-mix(in srgb,currentColor 15%,transparent);text-decoration-thickness:1px}
-.cv-desc .mentor:is(:hover,:focus-visible){text-decoration-color:currentColor}
+.cv-desc :is(.mentor,.workshop-title){color:var(--ink);text-decoration:underline;text-underline-offset:.25em;text-decoration-color:color-mix(in srgb,currentColor 15%,transparent);text-decoration-thickness:1px}
+.cv-desc :is(.mentor,.workshop-title):is(:hover,:focus-visible){text-decoration-color:currentColor}
+.cv-supervisors{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:.85em}
+.cv-supervisors .mentor{justify-self:start}
 #teaching .cv-entry:first-child .cv-desc{font-weight:500;color:var(--text)}
 .cv-actions{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;margin-top:3px;font:500 14px/1.55 var(--sans);color:var(--ink)}
 .cv-actions:has(.practice-task){display:grid;gap:5px;margin-top:9px}
