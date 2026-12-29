@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 86 46">
+  <title>Uni</title>
+  <g fill="none" stroke="#141414" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 10Q12 5 14 6C13 12 3 31 7 38C12 46 28 30 37 4C34 14 24 43 34 37Q41 33 47 19L42 37C49 24 62 12 60 22C59 28 53 38 59 37Q65 36 75 18C72 26 67 37 73 36Q77 36 83 28"/>
+  </g>
+  <circle cx="78" cy="8.5" r="2.8" fill="#141414"/>
+</svg>
