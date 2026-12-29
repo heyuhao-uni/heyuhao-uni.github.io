@@ -112,6 +112,7 @@ h1,h2,h3,h4,.intro,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.04
  .brand img{width:59px}
 }
 @media(max-width:664px){
+ .preferences{gap:13px}
  #about{margin-top:30px;row-gap:25px}
  .profile{grid-template-columns:clamp(100px,28vw,152px) minmax(0,1fr);gap:15px clamp(15px,4vw,25px)}
  .portrait{grid-row:auto}
