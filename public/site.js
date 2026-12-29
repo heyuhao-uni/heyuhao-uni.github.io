@@ -1369,7 +1369,7 @@ proofDialog.addEventListener('click',e=>{
   if(e.target===proofDialog)proofDialog.close()
 })
 
-const previewClips={chi:'chi',thesis:'changmen-history'}
+const previewClips={chi:'chi-redesign',thesis:'changmen-history'}
 function indexPublication(id){
   const article=document.getElementById(id)
   const data=publications[id]
