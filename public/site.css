@@ -70,7 +70,8 @@ h1,h2,h3,h4,.intro,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.04
 .ipa{letter-spacing:.02em;white-space:nowrap}
 .nickname{font-size:clamp(15px,1.18vw,19px);margin-top:9px;color:var(--text);line-height:1.42;text-wrap:balance}
 .nickname strong{color:var(--ink)}
-.nickname .friends{white-space:nowrap}
+.nickname-reading{white-space:nowrap}
+.nickname .ipa{font-size:.9em;color:var(--muted)}
 .affiliation{justify-self:end;padding-right:clamp(0px,2.1vw,32px)}
 .identity{font-size:clamp(15px,1.16vw,19px);line-height:1.5;color:var(--text)}
 .identity div>*{display:block}
@@ -175,7 +176,8 @@ body.entering .reel-frame :is(.chevron,.slide-position){opacity:var(--bio-arriva
 .cover{min-width:0}
 .reel-stage{display:block;aspect-ratio:16/9;overflow:hidden;touch-action:pan-y pinch-zoom}
 .reel-stage :is(video,img){display:block;width:100%;height:100%;object-fit:contain}
-.reel-stage img{object-fit:cover}
+.reel-stage img{object-fit:cover;position:relative}
+.reel-stage img.slide-underlay{position:absolute;inset:0}
 .reel-meta{display:flex;align-items:center}
 .reel-meta{justify-content:space-between;gap:14px;margin-top:14px}
 .cover .credit{font-size:14px;line-height:1.32}
@@ -520,21 +522,16 @@ html:lang(zh) #abstract{line-height:1.9}
 }
 .front-enter,.front-enter:hover{display:block;text-decoration:none;color:#fff;cursor:pointer;touch-action:pan-y pinch-zoom}
 .front-enter:focus-visible{outline:2px solid white;outline-offset:-5px}
-.front-slide{opacity:0;pointer-events:none;transition:opacity .42s ease}
-.front-slide.is-active{opacity:1}
+.front-slide{visibility:hidden;pointer-events:none;isolation:isolate}
+.front-slide.is-active{visibility:visible}
 .front-slide img{object-fit:cover;object-position:var(--focus) center}
 .front-slide img[data-key="plans"]{object-position:var(--focus) 72%}
 .front-slide::before,.front-slide::after{content:"";z-index:1;pointer-events:none}
 .front-slide::before{background:radial-gradient(ellipse 74% 52% at 14% 7%,rgba(255,255,255,.83),rgba(255,255,255,.48) 38%,transparent 76%)}
 .front-slide.dark-scene::before{background:linear-gradient(150deg,rgba(0,0,0,.74),transparent 60%)}
 .front-slide::after{background:linear-gradient(0deg,rgba(0,0,0,.78),transparent 32%)}
-body.entering .front-slide::before{opacity:var(--lettering)}
-.front-slide:not(.is-active) .front-caption{visibility:hidden}
-@media(prefers-reduced-motion:no-preference){
-  .front-slide.is-active .front-project{animation:cover-caption .45s ease both}
-  @keyframes cover-caption{0%,35%{opacity:0}100%{opacity:1}}
-}
-.front-id{position:absolute;z-index:1;left:var(--edge);top:clamp(36px,8vh,115px);color:#121212;transition:color .65s}
+body.entering .front-slide::before,body.entering .front-slide::after{opacity:var(--lettering)}
+.front-id{position:absolute;z-index:1;left:var(--edge);top:clamp(36px,8vh,115px);color:#121212}
 #front:has(.dark-scene.is-active) .front-id{color:#fff}
 .front-name{font:700 min(8.8vw,15vh,176px)/.97 var(--sans);letter-spacing:-.073em}
 .front-fields{font-size:clamp(15px,1.42vw,27px);line-height:1.32;letter-spacing:-.02em;margin:16px 0 0 .3em}
@@ -566,20 +563,21 @@ html:lang(zh) .front-fields{letter-spacing:.06em}
 
 /* Both screens use the same scroll position, including during a touch gesture. */
 @media (prefers-reduced-motion:no-preference){
+  .front-slide.is-active img{will-change:transform}
+  .front-images{will-change:clip-path,opacity}
   body.entering #front{
     z-index:11;background:transparent;transform:translate3d(0,var(--offset),0);
     pointer-events:none;will-change:transform
   }
   body.entering .front-images{
-    clip-path:inset(var(--window));opacity:var(--picture);
-    will-change:clip-path,opacity
+    clip-path:inset(var(--window));opacity:var(--picture)
   }
-  body.entering .front-images img{transform:var(--zoom)}
+  body.entering .front-slide.is-active img{transform:var(--zoom)}
   body.entering .front-id,body.entering .front-controls,
   body.entering .front-down,body.entering .front-caption{
     opacity:var(--lettering);translate:0 var(--letter-rise)
   }
-  body.entering>header,body.entering #portfolio{
+  body.entering>header,body.entering #about{
     transform:translate3d(0,var(--sheet-offset),0);will-change:transform
   }
   body.entering>header{opacity:var(--nav-arrival)}
@@ -587,7 +585,6 @@ html:lang(zh) .front-fields{letter-spacing:.06em}
     opacity:var(--bio-arrival);transform:translate3d(0,var(--bio-rise),0)
   }
   body.entering .reel-meta{opacity:var(--bio-arrival)}
-  body.entering #portfolio>section:not(#about){opacity:var(--rest-arrival)}
 }
 
 
@@ -709,6 +706,7 @@ html:lang(zh) #cv :is(h3,h4){letter-spacing:0}
 #spectacle .pub-preview img{object-position:center 3%}
 #tectonics .pub-preview img{object-fit:cover;object-position:left center;padding:0}
 #crowd .pub-preview img{object-fit:cover;object-position:80% center;padding:0}
+#facial .pub-preview img{width:160%;padding:0;object-fit:cover;object-position:left center}
 #iasdr .pub-preview img{object-fit:cover;object-position:50% 78%}
 #forum .pub-preview img{object-fit:cover;object-position:center 22%}
 #thesis .pub-preview video{object-fit:contain}

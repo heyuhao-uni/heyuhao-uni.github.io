@@ -200,7 +200,7 @@ function turn(fig,step){
 }
 // Galleries wrap in both directions. Only the full-screen cover needs a
 // vertical exit so visitors can scroll down into the portfolio.
-function enableWheel(node,state,move,releaseAtEnd=false){
+function enableWheel(node,state,move,exitForward){
   let last=0,sign=0,distance=0,taken=false
   node.addEventListener('wheel',event=>{
     if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||!event.cancelable)return
@@ -222,12 +222,14 @@ function enableWheel(node,state,move,releaseAtEnd=false){
       event.preventDefault()
       return
     }
-    const atEnd=dir===1?frame.index===frame.count-1:frame.index===0
-    if(atEnd&&releaseAtEnd&&!horizontal&&!event.shiftKey)return
     event.preventDefault()
     distance+=Math.abs(delta)*units
     if(distance<28)return
     taken=true
+    if(exitForward && dir>0 && frame.index===frame.count-1 && !horizontal && !event.shiftKey){
+      exitForward()
+      return
+    }
     move(dir)
   },{passive:false})
   node.addEventListener('pointerleave',()=>{last=0;distance=0;taken=false})
@@ -288,6 +290,27 @@ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
 let reelIndex=0, reelTimer=0, inView=false, autoPlay=true
 const reelPoster=item=>item.clip?'reel/'+item.clip+'.webp':asset(item.image)
 const reelSource=key=>'reel/'+key+'.mp4'
+// Keep an opaque image under the moving one until it covers the entire frame.
+const movingPictures=new Map()
+function finishSlide(frame){
+  const slide=movingPictures.get(frame)
+  if(!slide)return
+  movingPictures.delete(frame)
+  slide.motion.cancel()
+  slide.underlay.remove()
+}
+function slideOver(frame,image,underlay,direction){
+  if(!underlay||reduced.matches)return
+  underlay.classList.add('slide-underlay')
+  underlay.setAttribute('aria-hidden','true')
+  image.before(underlay)
+  const motion=image.animate([
+    {transform:'translate3d('+Math.sign(direction)*100+'%,0,0)'},
+    {transform:'translate3d(0,0,0)'}
+  ],{duration:480,easing:'cubic-bezier(.25,.7,.25,1)'})
+  movingPictures.set(frame,{motion,underlay})
+  motion.onfinish=()=>{if(movingPictures.get(frame)?.motion===motion)finishSlide(frame)}
+}
 function refreshReelLabels(){
   const item=reelItems[reelIndex]
   showPosition($('.reel-frame',reel),reelIndex,reelItems.length)
@@ -325,7 +348,7 @@ function syncReel(){
     reelPlayer.pause()
     return
   }
-  reelTimer=setTimeout(()=>selectSlide(reelIndex+1),ROTATION_MS)
+  reelTimer=setTimeout(()=>selectSlide(reelIndex+1,true),ROTATION_MS)
   if(reelPlayer.hidden)return
   reelPlayer.muted=true
   const id=reelIndex
@@ -336,8 +359,11 @@ function syncReel(){
     }
   })
 }
-function selectSlide(next){
+function selectSlide(next,animate=false){
   clearTimeout(reelTimer)
+  finishSlide(stage)
+  const direction=next-reelIndex
+  const old=animate && direction && !poster.hidden && poster.naturalWidth ? poster.cloneNode() : null
   reelPlayer.pause()
   reelIndex=(next+reelItems.length)%reelItems.length
   const item=reelItems[reelIndex]
@@ -352,6 +378,7 @@ function selectSlide(next){
     poster.classList.toggle('arrival',!!item.fromCover)
     poster.style.setProperty('--focus',item.focus || '50%')
     poster.src=reelPoster(item)
+    slideOver(stage,poster,old,direction)
   }
   refreshReelLabels()
   syncReel()
@@ -380,7 +407,7 @@ function openPicker(open){
 pickerToggle.onclick=()=>openPicker(picker.hidden)
 function step(direction){
   picker.hidden=true
-  selectSlide(reelIndex+direction)
+  selectSlide(reelIndex+direction,true)
 }
 enableWheel($('.reel-frame',reel),()=>document.body.classList.contains('entering')?null:{index:reelIndex,count:reelItems.length},step)
 $('.prev',reel).onclick=()=>step(-1)
@@ -421,6 +448,7 @@ document.querySelectorAll('dialog').forEach(el=>reelObserver.observe(el,{attribu
 const front=$('#front')
 const frontLink=$('.front-enter',front)
 const frontSlides=[...front.querySelectorAll('.front-slide')]
+const frontPhotos=frontSlides.map(slide=>$('img',slide))
 let frontIndex=0,frontTimer,frontVisible=false,frontAuto=true
 
 // A cover, its attribution and its destination are always one record.
@@ -467,18 +495,30 @@ function scheduleFront(){
     frontTimer=setTimeout(()=>changeFront(1),ROTATION_MS)
   }
 }
-function changeFront(delta){
-  frontIndex=(frontIndex+delta+frontSlides.length)%frontSlides.length
+let frontRequest=0
+async function changeFront(delta){
+  clearTimeout(frontTimer)
+  const request=++frontRequest
+  const next=(frontIndex+delta+frontSlides.length)%frontSlides.length
+  const image=frontPhotos[next]
+  try{await image.decode()}catch{
+    if(!image.naturalWidth){scheduleFront();return}
+  }
+  if(request!==frontRequest||document.body.classList.contains('entering')||front.hidden)return
+  finishSlide(front)
+  const old=frontPhotos[frontIndex].cloneNode()
+  frontIndex=next
   frontSlides.forEach((slide,index)=>{
     const active=index===frontIndex
     slide.classList.toggle('is-active',active)
     slide.setAttribute('aria-hidden',String(!active))
   })
+  slideOver(front,image,old,delta)
   inheritCover()
   updateFrontControls()
   scheduleFront()
 }
-enableWheel(front,()=>scrollY>1||document.body.classList.contains('entering')?null:{index:frontIndex,count:frontSlides.length},changeFront,true)
+enableWheel(front,()=>scrollY>1||document.body.classList.contains('entering')?null:{index:frontIndex,count:frontSlides.length},changeFront,()=>glideToHome(true))
 $('.front-prev',front).onclick=()=>changeFront(-1)
 $('.front-next',front).onclick=()=>changeFront(1)
 new IntersectionObserver(entries=>{
@@ -503,6 +543,7 @@ const sectionLinks=[...masthead.querySelectorAll('nav a')].map(link=>({link,sect
 let sectionFrame=0
 function updateCurrentSection(){
   sectionFrame=0
+  if(document.body.classList.contains('entering'))return
   const boundary=masthead.offsetHeight+Math.min(100,window.innerHeight*.14)
   let selected=$('.brand',masthead)
   if(portfolio.hidden)selected=$('nav a[href="#papers"]',masthead)
@@ -552,6 +593,7 @@ function smoothStep(from,to,value){
 function finishEntry(){
   if(!document.body.classList.contains('entering'))return
   document.body.classList.remove('entering')
+  scheduleSectionUpdate()
   scheduleFront()
   syncReel()
 }
@@ -560,11 +602,14 @@ function paintEntry(){
   if(!geometry)measureEntry()
   const {height,width,w,h,x,y}=geometry
   const offset=window.scrollY
-  if(reduced.matches||front.hidden||offset<=0||offset>=height||height===0){
+  if(reduced.matches||front.hidden||offset<=0||offset>=height-.5||height===0){
     finishEntry()
     return
   }
   if(!document.body.classList.contains('entering')){
+    frontRequest++
+    finishSlide(front)
+    finishSlide(stage)
     document.body.classList.add('entering')
     clearTimeout(frontTimer)
     if(offset<height*.65 && reelIndex!==frontIndex)inheritCover()
@@ -572,9 +617,10 @@ function paintEntry(){
     clearTimeout(reelTimer)
   }
   const t=offset/height
-  const p=smoothStep(.03,.89,t)
+  // The glide already eases time. Keep the image locked to scroll progress.
+  const p=t
   const bio=smoothStep(width>840 ? .41 : .30,.89,t)
-  const fade=smoothStep(.68,.98,t)
+  const fade=smoothStep(.87,1,t)
   const endScale=Math.max(w/width,h/height)
   const scale=1+(endScale-1)*p
   const tx=(x+(w-width)/2)*p
@@ -588,8 +634,7 @@ function paintEntry(){
   front.style.setProperty('--letter-rise',-18*smoothStep(0,.28,t)+'px')
   const sheet=(offset-height)+'px'
   masthead.style.setProperty('--sheet-offset',sheet)
-  portfolio.style.setProperty('--sheet-offset',sheet)
-  portfolio.style.setProperty('--rest-arrival',smoothStep(.58,.99,t))
+  profile.style.setProperty('--sheet-offset',sheet)
   masthead.style.setProperty('--nav-arrival',smoothStep(.44,.95,t))
   profile.style.setProperty('--bio-arrival',bio)
   profile.style.setProperty('--bio-rise',(1-bio)*32+'px')
@@ -602,10 +647,18 @@ function cancelEntryMotion(){
   clearTimeout(settleTimer)
   cancelAnimationFrame(animationFrame)
   animationFrame=0
+  window.removeEventListener('wheel',keepGliding)
+}
+let glideDirection=0
+function keepGliding(event){
+  if(!event.ctrlKey && !event.metaKey && !event.altKey && event.cancelable &&
+     Math.abs(event.deltaY)>Math.abs(event.deltaX) && Math.sign(event.deltaY)===glideDirection){
+    event.preventDefault()
+  }
 }
 function glideToHome(forward){
   cancelEntryMotion()
-  if(forward && reelIndex!==frontIndex)inheritCover()
+  if(forward && (reelIndex!==frontIndex || !picker.hidden))inheritCover()
   userScroll=false
   measureEntry()
   const start=scrollY
@@ -616,20 +669,23 @@ function glideToHome(forward){
     paintEntry()
     return
   }
-  const duration=1080*Math.sqrt(Math.min(1,Math.abs(delta)/geometry.height))
-  const startTime=performance.now()
+  const duration=820*Math.sqrt(Math.min(1,Math.abs(delta)/geometry.height))
+  glideDirection=Math.sign(delta)
+  window.addEventListener('wheel',keepGliding,{passive:false,capture:false})
+  let startTime
   function frame(now){
-    const elapsed=Math.min(1,Math.max(0,(now-startTime)/duration))
+    startTime??=now
+    const elapsed=Math.min(1,(now-startTime)/duration)
     const y=start+delta*(.5-.5*Math.cos(Math.PI*elapsed))
     window.scrollTo({top:y,behavior:'instant'})
     paintEntry()
     animationFrame=elapsed<1?requestAnimationFrame(frame):0
+    if(!animationFrame)window.removeEventListener('wheel',keepGliding)
   }
   animationFrame=requestAnimationFrame(frame)
 }
 function enterHome(){
   clearTimeout(frontTimer)
-  inheritCover()
   if(location.hash!=='#home')history.pushState(null,'','#home')
   home.focus({preventScroll:true})
   glideToHome(true)
@@ -653,7 +709,7 @@ function settleEntry(){
       const threshold=wheelDirection>0 ? .06 : wheelDirection<0 ? .94 : origin>.95 ? .92 : origin<.05 ? .065 : .5
       glideToHome(progress>threshold)
     }
-  },165)
+  },80)
 }
 function userInput(){
   cancelEntryMotion()
@@ -661,7 +717,8 @@ function userInput(){
   userScroll=true
 }
 window.addEventListener('wheel',event=>{
-  if(event.defaultPrevented || !event.deltaY || event.ctrlKey || front.hidden)return
+  if(event.defaultPrevented || !event.deltaY || event.ctrlKey || event.metaKey || event.altKey || front.hidden)return
+  if(animationFrame && Math.sign(event.deltaY)===glideDirection)return
   userInput()
   wheelDirection=Math.sign(event.deltaY)
   settleEntry()
@@ -802,6 +859,11 @@ const tsinghua='https://www.sist.tsinghua.edu.cn/4-2023.pdf#page='
 const tsinghuaJournals='https://www.arch.tsinghua.edu.cn/info/jxdt/1354'
 const asc='https://chinaasc.org.cn/news/129387.html'
 const typeRows={
+  facial:[
+    ['JCR Q1','JCR Q1',[
+      ['IEEE Title List · September 2026','IEEE 期刊目录 · 2026 年 9 月','First quartile by Journal Impact Factor.','按期刊影响因子划分，位于第一四分位。','https://open.ieee.org/wp-content/uploads/IEEE-Title-List-September-2026-CAPES.pdf#page=2']
+    ]]
+  ],
   civic:[
     ['JCR Q1','JCR Q1',[
       ['Journal Citation Reports · 2026','期刊引证报告 · 2026 版','First quartile in Construction & Building Technology, based on the 2025 Journal Impact Factor.','按 2025 年期刊影响因子，建筑与建造技术学科位于第一四分位。','https://www.iit.comillas.edu/publicacion/info_revista/en/721/Sustainable_Cities_and_Society']
