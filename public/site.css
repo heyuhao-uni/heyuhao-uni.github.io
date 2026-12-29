@@ -190,7 +190,11 @@ button.chevron:is(:hover,:focus-visible){opacity:1;color:white;outline-offset:-5
   font:500 12px/1.25 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.06em;
   backdrop-filter:blur(6px);pointer-events:none;user-select:none
 }
-.front-controls .slide-position{right:var(--edge);bottom:var(--bottom);font-size:14px}
+.front-controls .slide-position{
+  right:var(--edge);bottom:var(--bottom);padding:0;border-radius:0;
+  color:#121212;background:none;backdrop-filter:none;
+  font-size:clamp(14px,1.02vw,18px);line-height:1.5;letter-spacing:.02em
+}
 .viewer-frame .slide-position{font-size:14px}
 body.entering .front-controls .chevron{pointer-events:none}
 body.entering .reel-frame :is(.chevron,.slide-position){opacity:var(--bio-arrival);pointer-events:none}
