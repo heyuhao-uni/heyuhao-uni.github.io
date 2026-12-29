@@ -16,7 +16,8 @@
   --text:#d7d7d7;
   --muted:#acacac;
 }
-.preferences{display:flex;align-items:center;gap:13px}
+/* Account for the inset of the moon and sun inside the theme button. */
+.preferences{display:flex;align-items:center;gap:calc(var(--control-gap) - 9px)}
 .preferences button{min-width:38px;height:40px}
 #theme{display:grid;place-items:center}
 #theme svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -32,7 +33,7 @@ a:hover,button:hover{color:var(--ink);text-decoration:underline;text-underline-o
 img{display:block;width:100%}
 header,main,footer{width:min(90%,1510px);margin:auto}
 header,nav,footer,.brand,.links,.refs,figcaption,.identity,.filters,.bar{display:flex;align-items:center}
-header{padding:22px 0;gap:3vw;font-size:15px}
+header{--control-gap:clamp(25px,3vw,60px);padding:22px 0;gap:var(--control-gap);font-size:15px}
 body>header{
   position:sticky;top:0;z-index:10;background:var(--paper);
   width:100%;margin-inline:0;padding-inline:max(5%,calc((100% - 1510px)/2))
@@ -106,10 +107,9 @@ h1,h2,h3,h4,.intro,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.04
  .statement{margin-top:0;font-size:15px;line-height:1.5}
 }
 @media(min-width:665px) and (max-width:840px){
- body>header{padding-block:17px;flex-wrap:nowrap;gap:clamp(15px,3.5vw,28px)}
+ body>header{--control-gap:clamp(20px,3.5vw,28px);padding-block:17px;flex-wrap:nowrap;gap:var(--control-gap)}
  body>header nav{width:auto;order:0;flex-wrap:nowrap;gap:clamp(12px,2.2vw,20px);font-size:14px}
  .brand img{width:59px}
- .preferences{gap:5px}
 }
 @media(max-width:664px){
  #about{margin-top:30px;row-gap:25px}
