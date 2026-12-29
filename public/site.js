@@ -38,7 +38,9 @@ const labels={
   'shiliu-axon':['Housing blocks · Axonometric view','住区轴测'],
   'shiliu-plans':['Ground and upper floors','首层与二层平面'],
   'yuzhang-village':['Village view','村落透视'],
-  'yuzhang-street':['Street axonometric','街道轴测'],
+  'yuzhang-sections':['Four building sections','四组建筑剖面'],
+  'yuzhang-route':['A day in the neighbourhood','街区日常活动动线'],
+  'yuzhang-scenes':['Nine scenes of village life','村落生活九景'],
   'yuzhang-plans':['Site plan','总平面'],
   'mtod-skyline':['Station precinct','站区鸟瞰'],
   'mtod-section':['Station and city','站城空间'],
@@ -97,7 +99,7 @@ const labels={
 }
 const figures=document.querySelectorAll('#projects figure[data-photos]')
 let current
-const isDrawing=key=>/-(plans|site|board)$/.test(key)
+const isDrawing=key=>/-(plans|site|board)$/.test(key)||/^yuzhang-(sections|route|scenes)$/.test(key)
 const photos=fig=>fig.dataset.photos.split(' ')
 // Inline galleries may include small renders. Only approved originals can enter the viewer.
 const originals=fig=>fig.dataset.zoom?.split(' ') || []
@@ -282,7 +284,8 @@ const ROTATION_MS=3000
 const reel=$('.cover')
 const stage=$('.reel-stage',reel)
 const reelPlayer=$('video',stage)
-const poster=$('img',stage)
+let poster=$('img',stage)
+let reelRequest=0
 const picker=$('#reel-picker')
 const reelCredit=$('.credit',reel)
 const pickerToggle=$('.reel-picker-toggle',reel)
@@ -290,24 +293,27 @@ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
 let reelIndex=0, reelTimer=0, inView=false, autoPlay=true
 const reelPoster=item=>item.clip?'reel/'+item.clip+'.webp':asset(item.image)
 const reelSource=key=>'reel/'+key+'.mp4'
-// Keep an opaque image under the moving one until it covers the entire frame.
+// Leave the previously painted element in place until the new image covers it.
 const movingPictures=new Map()
 function finishSlide(frame){
   const slide=movingPictures.get(frame)
   if(!slide)return
   movingPictures.delete(frame)
   slide.motion.cancel()
-  slide.underlay.remove()
+  slide.underlay.classList.remove('slide-underlay')
+  if(frame===stage)slide.underlay.remove()
 }
 function slideOver(frame,image,underlay,direction){
-  if(!underlay||reduced.matches)return
+  if(!underlay||underlay===image)return
+  if(reduced.matches||!direction){
+    if(frame===stage)underlay.remove()
+    return
+  }
   underlay.classList.add('slide-underlay')
-  underlay.setAttribute('aria-hidden','true')
-  image.before(underlay)
   const motion=image.animate([
     {transform:'translate3d('+Math.sign(direction)*100+'%,0,0)'},
     {transform:'translate3d(0,0,0)'}
-  ],{duration:480,easing:'cubic-bezier(.25,.7,.25,1)'})
+  ],{duration:380,easing:'cubic-bezier(.25,.7,.25,1)'})
   movingPictures.set(frame,{motion,underlay})
   motion.onfinish=()=>{if(movingPictures.get(frame)?.motion===motion)finishSlide(frame)}
 }
@@ -359,26 +365,38 @@ function syncReel(){
     }
   })
 }
-function selectSlide(next,animate=false){
+async function selectSlide(next,animate=false){
   clearTimeout(reelTimer)
-  finishSlide(stage)
+  const request=++reelRequest
   const direction=next-reelIndex
-  const old=animate && direction && !poster.hidden && poster.naturalWidth ? poster.cloneNode() : null
+  const index=(next+reelItems.length)%reelItems.length
+  const item=reelItems[index]
+  const image=reelPhotos[index]
+  if(animate||!image.complete){
+    try{await image.decode()}catch{
+      if(!image.naturalWidth){if(request===reelRequest)syncReel();return}
+    }
+  }
+  if(request!==reelRequest)return
+  finishSlide(stage)
+  const old=poster
+  if(image!==old)stage.append(image)
+  poster=image
+  poster.hidden=false
+  slideOver(stage,image,old,animate?direction:0)
   reelPlayer.pause()
-  reelIndex=(next+reelItems.length)%reelItems.length
-  const item=reelItems[reelIndex]
-  poster.hidden=!!item.clip
+  reelIndex=index
+  reelPlayer.classList.remove('frame-ready')
   reelPlayer.hidden=!item.clip
   if(item.clip){
-    reelPlayer.poster=reelPoster(item)
+    reelPlayer.poster=image.src
     reelPlayer.src=reelSource(item.clip)
+    const showFrame=()=>{
+      if(request===reelRequest)reelPlayer.classList.add('frame-ready')
+    }
+    if(reelPlayer.requestVideoFrameCallback)reelPlayer.requestVideoFrameCallback(showFrame)
+    else reelPlayer.onplaying=showFrame
     reelPlayer.load()
-  }else{
-    poster.dataset.key=item.image
-    poster.classList.toggle('arrival',!!item.fromCover)
-    poster.style.setProperty('--focus',item.focus || '50%')
-    poster.src=reelPoster(item)
-    slideOver(stage,poster,old,direction)
   }
   refreshReelLabels()
   syncReel()
@@ -463,6 +481,16 @@ const reelItems=frontSlides.map(slide=>{
     info:[credits.map(c=>c.textContent).join(' · '),credits.map(c=>c.dataset.z).join(' · ')]
   }
 })
+const reelPhotos=reelItems.map((item,index)=>{
+  const image=index===0 ? poster : new Image()
+  image.alt=''
+  image.draggable=false
+  image.dataset.key=item.image||item.clip
+  image.classList.toggle('arrival',!!item.fromCover)
+  image.style.setProperty('--focus',item.focus || '50%')
+  image.src=reelPoster(item)
+  return image
+})
 function inheritCover(){
   picker.hidden=true
   selectSlide(frontIndex)
@@ -506,7 +534,7 @@ async function changeFront(delta){
   }
   if(request!==frontRequest||document.body.classList.contains('entering')||front.hidden)return
   finishSlide(front)
-  const old=frontPhotos[frontIndex].cloneNode()
+  const old=frontPhotos[frontIndex]
   frontIndex=next
   frontSlides.forEach((slide,index)=>{
     const active=index===frontIndex
@@ -575,6 +603,7 @@ window.addEventListener('resize',scheduleSectionUpdate)
 
 let geometry, animationFrame=0, scrollFrame=0, settleTimer=0, userScroll=false
 let touching=false,entryStart=0,wheelDirection=0
+let docking=null
 
 function measureEntry(){
   const bounds={height:front.offsetHeight,width:front.clientWidth,
@@ -599,6 +628,7 @@ function finishEntry(){
 }
 function paintEntry(){
   scrollFrame=0
+  if(docking)return
   if(!geometry)measureEntry()
   const {height,width,w,h,x,y}=geometry
   const offset=window.scrollY
@@ -647,6 +677,7 @@ function cancelEntryMotion(){
   clearTimeout(settleTimer)
   cancelAnimationFrame(animationFrame)
   animationFrame=0
+  if(docking)endDocking()
   window.removeEventListener('wheel',keepGliding)
 }
 let glideDirection=0
@@ -655,6 +686,55 @@ function keepGliding(event){
      Math.abs(event.deltaY)>Math.abs(event.deltaX) && Math.sign(event.deltaY)===glideDirection){
     event.preventDefault()
   }
+}
+function endDocking(){
+  if(!docking)return
+  for(const motion of docking)motion.cancel()
+  docking=null
+  window.removeEventListener('wheel',keepGliding)
+  document.body.classList.remove('docking')
+  finishEntry()
+}
+// Animate the uncropped photograph with its own clipping window. Both endpoints
+// use the same object-fit and object-position as the actual images.
+function dockCover(image){
+  const {width,height}=geometry
+  const target=stage.getBoundingClientRect()
+  const x=target.left,y=target.top+scrollY-height
+  const w=target.width,h=target.height
+  const [fx,fy]=getComputedStyle(image).objectPosition.split(' ').map(v=>parseFloat(v)/100)
+  const ratio=image.naturalWidth/image.naturalHeight
+  const fullW=Math.max(width,height*ratio), fullH=fullW/ratio
+  const smallW=Math.max(w,h*ratio), smallH=smallW/ratio
+  const pose=(dx,dy,k)=>'translate3d('+dx+'px,'+dy+'px,0) scale('+k+')'
+  const from=pose((width-fullW)*fx,(height-fullH)*fy,1)
+  const to=pose(x+(w-smallW)*fx,y+(h-smallH)*fy,smallW/fullW)
+  const clip='inset('+[y,width-x-w,height-y-h,x].map(n=>n+'px').join(' ')+')'
+  frontRequest++
+  clearTimeout(frontTimer)
+  clearTimeout(reelTimer)
+  finishSlide(front)
+  finishSlide(stage)
+  reelPlayer.pause()
+  docking=[]
+  const animate=(el,frames,options)=>{
+    const motion=el.animate(frames,{fill:'both',...options})
+    docking.push(motion)
+    return motion
+  }
+  front.style.setProperty('--flight-width',fullW+'px')
+  front.style.setProperty('--flight-height',fullH+'px')
+  document.body.classList.add('entering','docking')
+  window.scrollTo({top:height,behavior:'instant'})
+  const timing={duration:760,easing:'cubic-bezier(.32,.04,.15,1)'}
+  const flight=animate(image,[{transform:from},{transform:to}],timing)
+  animate($('.front-images',front),[{clipPath:'inset(0px)'},{clipPath:clip}],timing)
+  for(const node of [masthead,$('.profile',profile),$('.research-intro',profile),reelMeta]){
+    animate(node,[{opacity:0},{opacity:1}],{delay:180,duration:460,easing:'ease-out'})
+  }
+  glideDirection=1
+  window.addEventListener('wheel',keepGliding,{passive:false})
+  flight.onfinish=()=>{if(docking?.[0]===flight)endDocking()}
 }
 function glideToHome(forward){
   cancelEntryMotion()
@@ -667,6 +747,10 @@ function glideToHome(forward){
   if(reduced.matches||Math.abs(delta)<2){
     window.scrollTo({top:destination,behavior:'instant'})
     paintEntry()
+    return
+  }
+  if(forward && start<=.5 && frontPhotos[frontIndex].naturalWidth && poster.naturalWidth){
+    dockCover(frontPhotos[frontIndex])
     return
   }
   const duration=820*Math.sqrt(Math.min(1,Math.abs(delta)/geometry.height))
@@ -718,7 +802,7 @@ function userInput(){
 }
 window.addEventListener('wheel',event=>{
   if(event.defaultPrevented || !event.deltaY || event.ctrlKey || event.metaKey || event.altKey || front.hidden)return
-  if(animationFrame && Math.sign(event.deltaY)===glideDirection)return
+  if((animationFrame||docking) && Math.sign(event.deltaY)===glideDirection)return
   userInput()
   wheelDirection=Math.sign(event.deltaY)
   settleEntry()
@@ -728,7 +812,7 @@ for(const type of ['touchend','touchcancel']){
   window.addEventListener(type,()=>{touching=false;settleEntry()},{passive:true})
 }
 window.addEventListener('scroll',()=>{
-  if(animationFrame)return
+  if(animationFrame||docking)return
   if(scrollY>(geometry?.height||innerHeight)+2 && !document.body.classList.contains('entering')){userScroll=false;return}
   queueEntry()
   settleEntry()
@@ -742,9 +826,11 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',()=>{cancelEntryMotion();userScroll=false;geometry=null;queueEntry()})
 window.addEventListener('popstate',()=>{cancelEntryMotion();userScroll=false;geometry=null;queueEntry()})
 function remeasureEntry(){geometry=null;queueEntry()}
+window.addEventListener('resize',()=>{if(docking)endDocking()})
 const layoutObserver=new ResizeObserver(remeasureEntry)
 for(const el of [front,masthead,profile,stage])layoutObserver.observe(el)
 reduced.addEventListener('change',()=>{
+  if(docking)endDocking()
   if(reduced.matches && animationFrame)glideToHome(true)
   queueEntry()
 })

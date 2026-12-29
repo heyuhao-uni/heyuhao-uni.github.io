@@ -176,8 +176,7 @@ body.entering .reel-frame :is(.chevron,.slide-position){opacity:var(--bio-arriva
 .cover{min-width:0}
 .reel-stage{display:block;aspect-ratio:16/9;overflow:hidden;touch-action:pan-y pinch-zoom}
 .reel-stage :is(video,img){display:block;width:100%;height:100%;object-fit:contain}
-.reel-stage img{object-fit:cover;position:relative}
-.reel-stage img.slide-underlay{position:absolute;inset:0}
+.reel-stage img{object-fit:cover;position:absolute;inset:0}
 .reel-meta{display:flex;align-items:center}
 .reel-meta{justify-content:space-between;gap:14px;margin-top:14px}
 .cover .credit{font-size:14px;line-height:1.32}
@@ -517,27 +516,27 @@ html:lang(zh) #abstract{line-height:1.9}
   scroll-margin:0;
 }
 #home{scroll-margin:0;outline:none}
-.front-enter,.front-images,.front-slide,.front-slide img,.front-slide::after,.front-slide::before{
+.front-enter,.front-images,.front-slide,.front-slide img,.front-images::after,.front-images::before{
   position:absolute;inset:0;width:100%;height:100%
 }
-.front-enter,.front-enter:hover{display:block;text-decoration:none;color:#fff;cursor:pointer;touch-action:pan-y pinch-zoom}
+.front-enter,.front-enter:hover{display:block;text-decoration:none;color:#121212;cursor:pointer;touch-action:pan-y pinch-zoom}
 .front-enter:focus-visible{outline:2px solid white;outline-offset:-5px}
-.front-slide{visibility:hidden;pointer-events:none;isolation:isolate}
+.front-images{isolation:isolate}
+.front-slide{visibility:hidden;pointer-events:none}
 .front-slide.is-active{visibility:visible}
-.front-slide img{object-fit:cover;object-position:var(--focus) center}
+.front-slide img{object-fit:cover;object-position:var(--focus) center;z-index:1}
+.front-slide img.slide-underlay{visibility:visible;z-index:0}
 .front-slide img[data-key="plans"]{object-position:var(--focus) 72%}
-.front-slide::before,.front-slide::after{content:"";z-index:1;pointer-events:none}
-.front-slide::before{background:radial-gradient(ellipse 74% 52% at 14% 7%,rgba(255,255,255,.83),rgba(255,255,255,.48) 38%,transparent 76%)}
-.front-slide.dark-scene::before{background:linear-gradient(150deg,rgba(0,0,0,.74),transparent 60%)}
-.front-slide::after{background:linear-gradient(0deg,rgba(0,0,0,.78),transparent 32%)}
-body.entering .front-slide::before,body.entering .front-slide::after{opacity:var(--lettering)}
+.front-images::before,.front-images::after{content:"";z-index:2;pointer-events:none}
+.front-images::before{background:radial-gradient(ellipse 74% 52% at 14% 7%,rgba(255,255,255,.87),rgba(255,255,255,.54) 38%,transparent 76%)}
+.front-images::after{background:linear-gradient(0deg,rgba(255,255,255,.94),rgba(255,255,255,.76) 9%,transparent 30%)}
+body.entering .front-images::before,body.entering .front-images::after{opacity:var(--lettering)}
 .front-id{position:absolute;z-index:1;left:var(--edge);top:clamp(36px,8vh,115px);color:#121212}
-#front:has(.dark-scene.is-active) .front-id{color:#fff}
 .front-name{font:700 min(8.8vw,15vh,176px)/.97 var(--sans);letter-spacing:-.073em}
 .front-fields{font-size:clamp(15px,1.42vw,27px);line-height:1.32;letter-spacing:-.02em;margin:16px 0 0 .3em}
 html:lang(zh) .front-name{letter-spacing:-.03em;line-height:1.1}
 html:lang(zh) .front-fields{letter-spacing:.06em}
-.front-caption{position:absolute;z-index:2;bottom:var(--bottom);left:var(--edge);min-height:44px;display:flex;align-items:center;font-size:clamp(16px,1.45vw,28px);line-height:1.25;letter-spacing:-.025em;max-width:41%;text-wrap:pretty}
+.front-caption{position:absolute;z-index:3;bottom:var(--bottom);left:var(--edge);min-height:44px;display:flex;align-items:center;font-size:clamp(16px,1.45vw,28px);line-height:1.25;letter-spacing:-.025em;max-width:41%;text-wrap:pretty}
 .front-project strong,.front-project span{display:block}
 .front-project strong{font-weight:500;margin-bottom:6px}
 .front-project span{font-size:clamp(13px,1.02vw,18px);letter-spacing:0;line-height:1.5}
@@ -549,8 +548,7 @@ html:lang(zh) .front-fields{letter-spacing:.06em}
  .front-name{font-size:15vw}
  .front-fields{font-size:clamp(14px,3.7vw,20px);margin-left:2px}
  .front-id{top:10vh}
- .front-slide::after{background:linear-gradient(0deg,rgba(0,0,0,.83),transparent 40%)}
- .front-slide.dark-scene::before{background:linear-gradient(170deg,rgba(0,0,0,.72),transparent 45%)}
+ .front-images::after{background:linear-gradient(0deg,rgba(255,255,255,.96),rgba(255,255,255,.82) 20%,transparent 42%)}
  .front-caption{bottom:calc(var(--bottom) + 47px);max-width:calc(100% - var(--edge)*2);min-height:34px}
  .front-down{left:var(--edge);transform:none;width:26px}
  .front-enter:hover .front-down{transform:translateY(3px)}
@@ -585,6 +583,19 @@ html:lang(zh) .front-fields{letter-spacing:.06em}
     opacity:var(--bio-arrival);transform:translate3d(0,var(--bio-rise),0)
   }
   body.entering .reel-meta{opacity:var(--bio-arrival)}
+  /* On click the page is already at its final position. Only the cover moves. */
+  body.docking #front{transform:translate3d(0,100%,0)}
+  body.docking .front-images{opacity:1}
+  body.docking .front-slide.is-active img{
+    width:var(--flight-width);height:var(--flight-height);transform-origin:0 0
+  }
+  body.docking>header,body.docking #about,body.docking #about :is(.profile,.research-intro){transform:none}
+  body.docking .reel-frame{visibility:hidden}
+  body.docking .front-images::before,body.docking .front-images::after,
+  body.docking :is(.front-id,.front-caption,.front-down,.front-controls){
+    animation:leave-cover 170ms ease-out both;translate:none
+  }
+  @keyframes leave-cover{from{opacity:1}to{opacity:0}}
 }
 
 
@@ -618,7 +629,8 @@ html:lang(zh) .front-fields{letter-spacing:.06em}
 }
 
 
-.reel-stage video{background:#000}
+.reel-stage video{position:absolute;inset:0;z-index:1;visibility:hidden;background:transparent}
+.reel-stage video.frame-ready{visibility:visible}
 #reel-picker button{position:relative}
 #reel-picker button.is-clip::after{content:"";position:absolute;left:8px;bottom:8px;width:0;height:0;border-left:9px solid white;border-top:5px solid transparent;border-bottom:5px solid transparent;filter:drop-shadow(0 0 2px #333)}
 @media(max-width:640px){#reel-picker button.is-clip::after{left:5px;bottom:5px}}
