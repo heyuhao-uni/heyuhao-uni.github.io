@@ -198,9 +198,9 @@ function turn(fig,step){
   const index=keys.indexOf(photos(fig)[+fig.dataset.index])
   selectPhoto(fig,keys[(index+step+keys.length)%keys.length])
 }
-// One trackpad gesture should advance one image. A new vertical gesture at an
-// inline boundary belongs to the page, while the modal can cycle indefinitely.
-function enableWheel(node,state,move,loop=false){
+// Galleries wrap in both directions. Only the full-screen cover needs a
+// vertical exit so visitors can scroll down into the portfolio.
+function enableWheel(node,state,move,releaseAtEnd=false){
   let last=0,sign=0,distance=0,taken=false
   node.addEventListener('wheel',event=>{
     if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||!event.cancelable)return
@@ -209,7 +209,8 @@ function enableWheel(node,state,move,loop=false){
     if(!delta)return
     const now=performance.now(),dir=Math.sign(delta)
     const units=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1
-    if(now-last>165||dir!==sign){
+    const notch=event.deltaMode!==0 || (!horizontal && Math.abs(delta)>=80 && now-last>=50)
+    if(now-last>165||dir!==sign||notch){
       distance=0
       taken=false
     }
@@ -222,7 +223,7 @@ function enableWheel(node,state,move,loop=false){
       return
     }
     const atEnd=dir===1?frame.index===frame.count-1:frame.index===0
-    if(atEnd&&!loop&&!horizontal&&!event.shiftKey)return
+    if(atEnd&&releaseAtEnd&&!horizontal&&!event.shiftKey)return
     event.preventDefault()
     distance+=Math.abs(delta)*units
     if(distance<28)return
@@ -237,7 +238,7 @@ function bindNavigation(node,getFigure){
     if(!fig)return
     const keys=modal.open?originals(fig):photos(fig)
     return {index:keys.indexOf(photos(fig)[+fig.dataset.index]),count:keys.length}
-  },dir=>turn(getFigure(),dir),modal.contains(node))
+  },dir=>turn(getFigure(),dir))
 
   $('.prev',node).onclick=()=>turn(getFigure(),-1)
   $('.next',node).onclick=()=>turn(getFigure(),1)
@@ -477,7 +478,7 @@ function changeFront(delta){
   updateFrontControls()
   scheduleFront()
 }
-enableWheel(front,()=>scrollY>1||document.body.classList.contains('entering')?null:{index:frontIndex,count:frontSlides.length},changeFront)
+enableWheel(front,()=>scrollY>1||document.body.classList.contains('entering')?null:{index:frontIndex,count:frontSlides.length},changeFront,true)
 $('.front-prev',front).onclick=()=>changeFront(-1)
 $('.front-next',front).onclick=()=>changeFront(1)
 new IntersectionObserver(entries=>{
