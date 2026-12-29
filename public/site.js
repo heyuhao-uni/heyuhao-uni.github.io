@@ -894,7 +894,7 @@ function render(){
   $('.studio-profile').href=zh
     ? 'https://www.archdaily.com/zh/office/dong-nan-da-xue-jian-zhu-xue-yuan-mu-tu-gong-zuo-shi'
     : 'https://www.archdaily.com/office/seu-arc-muto-atelier'
-  for(const link of masthead.querySelectorAll('nav a'))link.dataset.label=link.textContent
+  for(const {link} of sectionLinks)link.dataset.label=link.textContent
   scheduleSectionUpdate()
   figures.forEach(draw)
   refreshReelLabels()
@@ -929,6 +929,79 @@ function reveal(hash){
   if(toggle)expandSection(toggle,true)
   if(target?.closest('[data-kind][hidden]'))filter($('[data-f=all]',target.closest('section')))
 }
+// Use the headings and filters already on the page as the bilingual menu labels.
+let openSubnav,closeSubnavTimer
+function dismissSubnav(){
+  clearTimeout(closeSubnavTimer)
+  if(!openSubnav)return
+  openSubnav.menu.hidden=true
+  openSubnav.link.setAttribute('aria-expanded','false')
+  openSubnav=null
+}
+for(const {link,section} of sectionLinks){
+  const entries=section.querySelectorAll('.cv-group:not(#copyright)>h3,.records>h3,.filters [data-f]')
+  if(!entries.length)continue
+  const group=document.createElement('div')
+  group.className='nav-group'
+  const menu=document.createElement('div')
+  menu.className='subnav'
+  menu.id=section.id+'-subnav'
+  menu.hidden=true
+  link.before(group)
+  group.append(link,menu)
+  link.setAttribute('aria-controls',menu.id)
+  link.setAttribute('aria-expanded','false')
+  entries.forEach((entry,i)=>{
+    const isFilter=entry.hasAttribute('data-f')
+    const label=isFilter?$('span',entry):entry
+    const target=isFilter?section:entry.closest('.cv-group')||entry
+    if(!target.id)target.id=['team','scholarships','academic-distinctions'][i]
+    const sub=document.createElement('a')
+    sub.className='sub-link'
+    sub.href='#'+target.id
+    sub.dataset.z=label.dataset.z
+    sub.textContent=label.textContent
+    if(isFilter)sub.addEventListener('click',event=>{
+      if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)filter(entry)
+    })
+    menu.append(sub)
+  })
+  function show(){
+    clearTimeout(closeSubnavTimer)
+    if(openSubnav?.menu===menu)return
+    dismissSubnav()
+    menu.hidden=false
+    link.setAttribute('aria-expanded','true')
+    openSubnav={menu,link}
+  }
+  group.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()})
+  group.addEventListener('pointerleave',()=>{
+    if(openSubnav?.menu===menu&&!group.contains(document.activeElement))
+      closeSubnavTimer=setTimeout(dismissSubnav,180)
+  })
+  group.addEventListener('focusout',e=>{
+    if(openSubnav?.menu===menu&&!group.contains(e.relatedTarget))dismissSubnav()
+  })
+  group.addEventListener('click',dismissSubnav)
+  link.addEventListener('focus',()=>{if(link.matches(':focus-visible'))show()})
+  group.addEventListener('keydown',e=>{
+    if(!['ArrowDown','ArrowUp'].includes(e.key))return
+    e.preventDefault()
+    show()
+    const down=e.key==='ArrowDown'
+    const sibling=e.target===link?null:down?e.target.nextElementSibling:e.target.previousElementSibling
+    const next=sibling||(down?menu.firstElementChild:menu.lastElementChild)
+    next.focus()
+  })
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!openSubnav)return
+  if(openSubnav.menu.contains(document.activeElement))openSubnav.link.focus({preventScroll:true})
+  dismissSubnav()
+})
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.nav-group'))dismissSubnav()
+})
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>reveal(a.hash)))
 window.addEventListener('hashchange',()=>reveal(location.hash))
 const publicationTypes={
