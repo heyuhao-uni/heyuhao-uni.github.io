@@ -412,6 +412,25 @@ html:lang(zh) h1>span{letter-spacing:-.035em;font-size:.86em}
 .rank-panel strong{margin-bottom:2px;font-size:13px;color:var(--ink);font-weight:600}
 .rank-panel a:hover{text-decoration:none}
 .rank-panel a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}
+/* Keep the acronym on the text baseline. Its explanation never reflows the row. */
+#teaching .explained-term{width:fit-content}
+.explained-term button.term-trigger{
+  font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;white-space:nowrap;
+  cursor:help;text-decoration:underline dotted;text-underline-offset:.23em;
+  text-decoration-color:color-mix(in srgb,currentColor 50%,transparent)
+}
+.explained-term button.term-trigger:is(:hover,:focus-visible,[aria-expanded="true"]){
+  text-decoration-style:solid;text-decoration-color:currentColor
+}
+.term-panel{width:min(360px,calc(100vw - 24px));font-size:14px;text-wrap:pretty;white-space:normal}
+.term-panel b,.term-panel>span{display:block}
+.term-panel b{color:var(--ink);font-size:15px;line-height:1.32}
+.term-panel>span{margin-top:7px}
+html:lang(en) .term-name-zh{display:none}
+html:lang(zh) .term-name-zh+b{font-size:13px;font-weight:400;color:var(--muted);margin-top:4px}
+.term-panel a{display:inline-block;margin-top:9px;font-size:13px;font-weight:600;color:var(--ink);
+  text-decoration:underline;text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent)}
+.term-panel a:is(:hover,:focus-visible){text-decoration:underline}
 #paper-source .venue-tags{margin-bottom:10px}
 @media(pointer:coarse){.venue-note{min-height:32px}.venue-tags{gap:3px 13px}}
 .type-journal{--tag:#334e89;--tint:#b9cdfc}

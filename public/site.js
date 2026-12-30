@@ -1108,6 +1108,7 @@ function showNote(button,panel){
   activeNote={button,panel}
   button.setAttribute('aria-expanded','true')
   panel.hidden=false
+  panel.style.maxHeight=''
   const rect=button.getBoundingClientRect()
   const below=innerHeight-rect.bottom
   const above=rect.top
@@ -1143,6 +1144,10 @@ function makeNote(id,record,school){
     link.append(label,description)
     panel.append(link)
   }
+  bindNote(wrap,button,panel)
+  return wrap
+}
+function bindNote(wrap,button,panel){
   wrap.append(button,panel)
   wrap.onpointerenter=e=>{
     if(e.pointerType==='mouse')showNote(button,panel)
@@ -1157,8 +1162,77 @@ function makeNote(id,record,school){
     showNote(button,panel)
     activeNote.pinned=true
   }
-  return wrap
 }
+const termNotes={
+  CAADRIA:{
+    title:'International Conference on Computer-Aided Architectural Design Research in Asia',
+    zhTitle:'亚洲计算机辅助建筑设计研究协会国际会议',
+    en:'One of Asia’s leading conferences on how computation shapes the design of buildings and cities.',
+    cn:'计算机辅助建筑设计领域的顶级国际会议之一，关注建筑师如何用算法和数字工具设计建筑与城市。',
+    url:'https://caadria.org/'
+  },
+  eCAADe:{
+    title:'Education and Research in Computer Aided Architectural Design in Europe',
+    zhTitle:'欧洲计算机辅助建筑设计教育与研究年会',
+    en:'An annual European conference on how digital tools are used in architectural education, research and practice.',
+    cn:'欧洲建筑计算领域的重要国际年会，讨论数字技术如何应用于建筑教学、研究和设计实践。',
+    url:'https://ecaade.org/'
+  },
+  CHI:{
+    title:'ACM CHI Conference on Human Factors in Computing Systems',
+    zhTitle:'ACM 计算系统人因会议',
+    en:'A leading international conference on human–computer interaction, exploring how people use technology and how we can design it around their needs.',
+    cn:'人机交互领域的顶级国际会议之一，研究人们如何使用技术，以及如何让技术更符合人的需求。',
+    url:'https://chi2026.acm.org/'
+  },
+  'PolyU and SCUT':{
+    title:'The Hong Kong Polytechnic University and South China University of Technology',
+    zhTitle:'香港理工大学与华南理工大学',
+    en:'The two universities jointly organised a workshop on participatory design, virtual reality and urban mapping in Guangzhou.',
+    cn:'两校在广州联合举办工作坊，探索如何运用虚拟现实和城市地图技术开展参与式设计。',
+    url:'https://ai-cid.org/Events/SCUT2025/index.html',
+    workshop:true
+  }
+}
+function addTermNotes(){
+  const terms=document.querySelectorAll('#news .dispatch strong, #teaching .cv-org')
+  terms.forEach((wrap,i)=>{
+    const label=wrap.textContent.trim()
+    const key=label.replace(/ 20\d{2}$/,'')
+    const info=termNotes[key]
+    if(!info)return
+    const panel=document.createElement('span')
+    panel.id='term-note-'+i
+    panel.className='rank-panel term-panel'
+    panel.hidden=true
+    const title=document.createElement('b')
+    title.textContent=info.title
+    const chinese=document.createElement('b')
+    chinese.className='term-name-zh'
+    chinese.textContent=info.zhTitle
+    const description=document.createElement('span')
+    description.textContent=info.en
+    description.dataset.z=info.cn
+    const source=document.createElement('a')
+    source.href=info.url
+    source.target='_blank'
+    source.rel='noopener noreferrer'
+    source.textContent=info.workshop?'Workshop details':'Conference website'
+    source.dataset.z=info.workshop?'工作坊介绍':'会议官网'
+    panel.append(chinese,title,description,source)
+    const button=document.createElement('button')
+    button.type='button'
+    button.className='term-trigger'
+    button.textContent=label
+    button.setAttribute('aria-controls',panel.id)
+    button.setAttribute('aria-describedby',panel.id)
+    button.setAttribute('aria-expanded','false')
+    wrap.classList.add('explained-term')
+    wrap.replaceChildren()
+    bindNote(wrap,button,panel)
+  })
+}
+addTermNotes()
 document.addEventListener('pointerdown',event=>{
   if(activeNote && !activeNote.button.parentElement.contains(event.target))closeNote()
 })
