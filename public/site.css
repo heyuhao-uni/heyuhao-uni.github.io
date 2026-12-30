@@ -223,6 +223,12 @@ time{font-variant-numeric:tabular-nums;padding-top:2px}#cv time{font-size:13px}
 .dispatch .row{display:grid;grid-template-columns:var(--indent) minmax(0,1fr) clamp(112px,13vw,200px);gap:0;margin-bottom:20px;line-height:1.48;align-items:baseline}
 .dispatch .row>div{display:contents}
 .dispatch .row>div>span{max-width:90ch;text-wrap:pretty;color:var(--text)}
+html:lang(en) .dispatch [lang="zh-Hans"],
+html:lang(zh) .dispatch [lang="en"]{display:none}
+.dispatch .row strong{color:#135de4;font-weight:600}
+@media screen{
+  :root[data-theme="dark"] .dispatch .row strong{color:#76baff}
+}
 .dispatch time{padding:0;letter-spacing:.012em;font-size:14px;color:var(--muted)}
 .dispatch a{justify-self:end}
 .dispatch summary{margin-left:var(--indent);font-weight:600}
