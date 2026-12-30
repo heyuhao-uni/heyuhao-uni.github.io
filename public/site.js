@@ -1110,6 +1110,22 @@ function showNote(button,panel){
   panel.hidden=false
   panel.style.maxHeight=''
   const rect=button.getBoundingClientRect()
+  // Keep adjacent school and university names accessible while a note is open.
+  if(panel.classList.contains('education-ranks')){
+    const edge=masthead.offsetHeight+8
+    const right=rect.right+9, left=rect.left-panel.offsetWidth-9
+    const beside=button.closest('.identity') ? left : right
+    if(beside>=12 && beside+panel.offsetWidth<=innerWidth-12 && innerHeight-edge>panel.offsetHeight+12){
+      panel.style.top=Math.max(edge,Math.min(rect.top-14,innerHeight-panel.offsetHeight-12))+'px'
+      panel.style.left=beside+'px'
+      return
+    }
+    if(button.closest('.identity') && rect.top-panel.offsetHeight>edge+7){
+      panel.style.top=(rect.top-panel.offsetHeight-7)+'px'
+      panel.style.left=Math.max(12,Math.min(innerWidth-panel.offsetWidth-12,rect.left))+'px'
+      return
+    }
+  }
   const below=innerHeight-rect.bottom
   const above=rect.top
   const goUp=panel.offsetHeight+20>below && above>below
@@ -1167,8 +1183,8 @@ const termNotes={
   CAADRIA:{
     title:'International Conference on Computer-Aided Architectural Design Research in Asia',
     zhTitle:'亚洲计算机辅助建筑设计研究协会国际会议',
-    en:'One of Asia’s leading conferences on how computation shapes the design of buildings and cities.',
-    cn:'计算机辅助建筑设计领域的顶级国际会议之一，关注建筑师如何用算法和数字工具设计建筑与城市。',
+    en:'The association’s flagship annual conference brings architects and researchers together to explore computational design. It began in Hong Kong in 1996.',
+    cn:'亚洲计算机辅助建筑设计研究协会的旗舰年会，1996 年创办于香港，聚焦计算技术在建筑与城市设计中的应用。',
     url:'https://caadria.org/'
   },
   eCAADe:{
@@ -1233,6 +1249,68 @@ function addTermNotes(){
   })
 }
 addTermNotes()
+// Each row links to its dated source. The two domestic rankings cover different programmes.
+const educationRanks={
+  university:{
+    label:['University overall','大学综合排名'],source:['QS World University Rankings · 2027','QS 世界大学排名 · 2027'],
+    rank:50,url:'https://www.polyu.edu.hk/en/media/media-releases/2026/0618_polyu-rises-steadily-in-the-latest-qs-world-university-rankings-global-top-50/'
+  },
+  design:{
+    label:['Art & Design','艺术与设计'],source:['QS by Subject · 2026','QS 世界大学学科排名 · 2026'],
+    rank:24,url:'https://www.polyu.edu.hk/sd/school/our-history/'
+  },
+  architecture:{
+    label:['Architecture & Built Environment','建筑与建成环境'],source:['QS by Subject · 2026','QS 世界大学学科排名 · 2026'],
+    rank:42,url:'https://cis.seu.edu.cn/_upload/article/files/6e/4e/7c4c0d2b433b8c6514b4e8624886/ac5c4a1c-0e70-493b-84ad-50d115ef9d73.pdf#page=1'
+  },
+  subject:{
+    label:['Architecture · Discipline','建筑学 · 学科'],source:['ShanghaiRanking’s Best Chinese Subjects · 2026','软科中国最好学科排名 · 2026'],
+    rank:1,domestic:true,url:'https://www.shanghairanking.cn/rankings/bcsr/2026/0813'
+  },
+  major:{
+    label:['Architecture · Undergraduate','建筑学 · 本科专业'],source:['ShanghaiRanking’s Best Chinese Majors · 2026','软科中国大学专业排名 · 2026'],
+    rank:1,domestic:true,url:'https://www.shanghairanking.cn/rankings/bcmr/2026/082801'
+  }
+}
+function addEducationRanks(){
+  function bilingual(tag,labels){
+    const el=document.createElement(tag)
+    el.textContent=labels[0]
+    el.dataset.z=labels[1]
+    return el
+  }
+  document.querySelectorAll('[data-ranks]').forEach((wrap,i)=>{
+    const button=bilingual('button',[wrap.textContent,wrap.dataset.z])
+    button.type='button'
+    button.className='term-trigger'
+    const panel=document.createElement('span')
+    panel.id='education-rank-'+i
+    panel.className='rank-panel education-ranks'
+    panel.hidden=true
+    button.setAttribute('aria-expanded','false')
+    button.setAttribute('aria-controls',panel.id)
+    button.setAttribute('aria-describedby',panel.id)
+    for(const key of wrap.dataset.ranks.split(' ')){
+      const item=educationRanks[key]
+      const link=document.createElement('a')
+      link.href=item.url
+      link.target='_blank'
+      link.rel='noopener noreferrer'
+      const info=document.createElement('span')
+      info.append(bilingual('b',item.label),bilingual('small',item.source))
+      const value=document.createElement('span')
+      value.append(bilingual('b',['#'+item.rank,'第 '+item.rank+' 名']),
+        bilingual('small',item.domestic?['in China','全国']:['worldwide','全球']))
+      link.append(info,value)
+      panel.append(link)
+    }
+    wrap.classList.add('explained-term')
+    wrap.removeAttribute('data-z')
+    wrap.replaceChildren()
+    bindNote(wrap,button,panel)
+  })
+}
+addEducationRanks()
 document.addEventListener('pointerdown',event=>{
   if(activeNote && !activeNote.button.parentElement.contains(event.target))closeNote()
 })

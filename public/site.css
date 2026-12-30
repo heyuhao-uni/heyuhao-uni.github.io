@@ -434,6 +434,27 @@ html:lang(zh) .term-name-zh+b{font-size:13px;font-weight:400;color:var(--muted);
 .term-panel a{display:inline-block;margin-top:9px;font-size:13px;font-weight:600;color:var(--ink);
   text-decoration:underline;text-underline-offset:.22em;text-decoration-color:color-mix(in srgb,currentColor 30%,transparent)}
 .term-panel a:is(:hover,:focus-visible){text-decoration:underline}
+/* The Chinese profile combines university and school on one line. */
+html:lang(zh) .identity [data-ranks="university"],
+html:lang(en) .identity [data-ranks="design university"] .education-ranks a+a{display:none}
+.identity [data-ranks],#education [data-ranks]{width:fit-content;max-width:100%}
+[data-ranks].explained-term button.term-trigger{
+  max-width:100%;white-space:normal;text-align:start;
+  text-decoration-color:color-mix(in srgb,currentColor 29%,transparent)
+}
+[data-ranks] .term-trigger:is(:hover,:focus-visible,[aria-expanded="true"]){text-decoration-color:currentColor}
+.education-ranks{width:min(365px,calc(100vw - 24px));padding:3px 16px;text-wrap:pretty}
+.education-ranks a{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:15px;
+  padding:13px 0;color:var(--ink);line-height:1.3
+}
+.education-ranks a+a{margin:0;border-top:1px solid color-mix(in srgb,var(--ink) 13%,transparent)}
+.education-ranks b{display:block;font-size:14px;font-weight:600}
+.education-ranks small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.education-ranks a>span:last-child{text-align:right;white-space:nowrap}
+.education-ranks a>span:last-child b{font-size:19px;font-variant-numeric:tabular-nums}
+html:lang(zh) .education-ranks a>span:last-child b{font-size:16px}
+.education-ranks a:is(:hover,:focus-visible)>span:first-child small{text-decoration:underline;text-underline-offset:3px}
 #paper-source .venue-tags{margin-bottom:10px}
 @media(pointer:coarse){.venue-note{min-height:32px}.venue-tags{gap:3px 13px}}
 .type-journal{--tag:#334e89;--tint:#b9cdfc}
