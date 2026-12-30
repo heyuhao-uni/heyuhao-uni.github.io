@@ -225,9 +225,12 @@ time{font-variant-numeric:tabular-nums;padding-top:2px}#cv time{font-size:13px}
 .dispatch .row>div>span{max-width:90ch;text-wrap:pretty;color:var(--text)}
 html:lang(en) .dispatch [lang="zh-Hans"],
 html:lang(zh) .dispatch [lang="en"]{display:none}
-.dispatch .row strong{color:#135de4;font-weight:600}
-@media screen{
-  :root[data-theme="dark"] .dispatch .row strong{color:#76baff}
+#news .term-trigger{
+  text-decoration:underline dotted;
+  text-decoration-color:color-mix(in srgb,currentColor 32%,transparent)
+}
+#news .term-trigger:is(:hover,:focus-visible,[aria-expanded="true"]){
+  color:var(--ink);text-decoration:underline;text-decoration-color:currentColor
 }
 .dispatch time{padding:0;letter-spacing:.012em;font-size:14px;color:var(--muted)}
 .dispatch a{justify-self:end}
@@ -271,7 +274,7 @@ html:lang(zh) .design-vision{line-height:1.42;letter-spacing:0}
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='m9.5 14.5 5-5M11 6l2.7-2.7a5 5 0 0 1 7 7L18 13M6 11l-2.7 2.7a5 5 0 0 0 7 7L13 18'/%3E%3C/svg%3E") center/contain no-repeat
 }
 /* Secondary actions stay readable without a glyph after every label. */
-:is(.links,.dispatch,.cv-actions,#awards .refs,.paper-links,.adjacent,footer) :is(a,button):not(.doi),
+:is(.links,.dispatch,.cv-actions,#awards .refs,.paper-links,.adjacent,footer) :is(a,button):not(.doi,.term-trigger),
 .source-link span,.back-to-papers,#paper-caption button{
   text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px;
   text-decoration-color:color-mix(in srgb,currentColor 15%,transparent);

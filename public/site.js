@@ -1195,7 +1195,7 @@ const termNotes={
   }
 }
 function addTermNotes(){
-  const terms=document.querySelectorAll('#news .dispatch strong, #teaching .cv-org')
+  const terms=document.querySelectorAll('#news [data-term], #teaching .cv-org')
   terms.forEach((wrap,i)=>{
     const label=wrap.textContent.trim()
     const key=label.replace(/ 20\d{2}$/,'')
