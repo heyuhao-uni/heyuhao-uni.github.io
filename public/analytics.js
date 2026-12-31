@@ -134,7 +134,8 @@
 
   // Use fixed labels for links. Never transmit the mailto address or URL.
   const profiles = new Map([
-    ['ai-cid.org', 'AiCID Lab'], ['orcid.org', 'ORCID'], ['www.researchgate.net', 'ResearchGate']
+    ['ai-cid.org', 'AiCID Lab'], ['scholar.google.com', 'Google Scholar'],
+    ['orcid.org', 'ORCID'], ['www.researchgate.net', 'ResearchGate']
   ])
   function linkClick(event) {
     if (!event.isTrusted || event.defaultPrevented ||
