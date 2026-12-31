@@ -1011,11 +1011,6 @@ const publicationTypes={
   thesis:['Thesis','学位论文']
 }
 // Conference ratings refer to venues. Programme-specific lists are separate from general rankings.
-const seuGraduate='https://arch.seu.edu.cn/_upload/article/files/7b/a8/3e7c2b9e45b4a13847e1d7071e2a/509b8ca0-2782-4279-8904-73b74f4c91d5.pdf#page='
-const seuUndergrad='https://arch.seu.edu.cn/_upload/article/files/5a/a1/5e5b6ee3447283cf819e4cff3b3b/ddb16199-a59c-4090-b120-bb0410be1739.pdf#page='
-const tongji='https://caup.tongji.edu.cn/_upload/article/files/69/f3/efc9e3a048ab9930aea5bc65096e/01bb50e8-a495-429e-938d-5497281a8ac0.pdf#page='
-const tsinghua='https://www.sist.tsinghua.edu.cn/4-2023.pdf#page='
-const tsinghuaJournals='https://www.arch.tsinghua.edu.cn/info/jxdt/1354'
 const asc='https://chinaasc.org.cn/news/129387.html'
 const typeRows={
   facial:[
@@ -1057,53 +1052,16 @@ const typeRows={
     ]]
   ]
 }
-const thuKey=['Tsinghua · Architecture','清华大学建筑学院','Key journal in the school’s architecture list, revised in 2017.','建筑学一级学科重要期刊，见学院公开的 2017 年修订版目录。',tsinghuaJournals]
-const thuSIGS='Tsinghua SIGS'
-const sigsName='清华大学深圳国际研究生院'
-const seu=['Southeast University · Architecture','东南大学建筑学院']
-const tj=['Tongji · Architecture and Urban Planning','同济大学建筑与城市规划学院']
-const schoolRows={
-  caadria:[
-    [thuSIGS,sigsName,'Top tier in the Future Human Habitats programme, 2023.','未来人居设计项目列为顶尖级国际会议，2023 版第 405 页。',tsinghua+408],
-    [...seu,'Key international conference in the graduate scholarship list.','研究生奖学金评审目录列为重要国际会议，附件 1 第 10 项。',seuGraduate+7],
-    [...seu,'Top tier in the 2025 undergraduate scholarship rules.','本科生奖助学金评定规则（2025 试行）列为顶级国际会议，第 12 项。',seuUndergrad+14],
-    [...tj,'Recommended international conference, 2023 list, table 2-2, entry 14.','推荐国际学术会议，2023 版表 2-2 第 14 项。',tongji+8]
-  ],
-  ecaade:[
-    [...seu,'Key international conference in the 2025 undergraduate scholarship rules.','本科生奖助学金评定规则（2025 试行）列为重要国际会议，第 58 项。',seuUndergrad+18],
-    [...tj,'Recommended international conference, 2023 list, table 2-2, entry 30.','推荐国际学术会议，2023 版表 2-2 第 30 项。',tongji+9]
-  ],
-  iasdr:[
-    [thuSIGS,sigsName,'Tier A in Interactive Media Design and Technology, 2023.','互动媒体设计与技术项目列为 A 类会议，2023 版第 353 页。',tsinghua+356],
-    [thuSIGS,sigsName,'Top tier in the Internet Plus Innovation Design programme, 2023.','互联网+创新设计项目列为顶尖级国际会议，2023 版第 359 页。',tsinghua+362]
-  ],
-  canyons:[
-    [...seu,'Highest-tier journal in the graduate scholarship list.','研究生奖学金评审目录列为学科最高级别期刊。',seuGraduate+6],
-    [...tj,'Core journal, 2023 list, table 1-1, entry 22.','核心学术期刊，2023 版表 1-1 第 22 项。',tongji+2],
-    thuKey
-  ],
-  'smart-home':[
-    [...seu,'Key journal in the graduate scholarship list.','研究生奖学金评审目录列为学科重要期刊。',seuGraduate+6],
-    [...tj,'Recommended journal, 2023 list, table 2-1, entry 4.','推荐学术期刊，2023 版表 2-1 第 4 项。',tongji+4],
-    thuKey
-  ],
-  huazhong:[
-    [...tj,'Recommended journal, 2023 list, table 2-1, entry 13.','推荐学术期刊，2023 版表 2-1 第 13 项。',tongji+4],
-    thuKey
-  ]
-}
-const venueKeys={crowd:'ecaade',walkthrough:'ecaade',diva:'ecaade',shared:'caadria',plastic:'caadria',spectacle:'huazhong',tectonics:'huazhong'}
-let activeNote,hideTimer
+const venueKeys={crowd:'ecaade',walkthrough:'ecaade',diva:'ecaade',shared:'caadria',plastic:'caadria'}
+let activeNote
 function closeNote(){
-  clearTimeout(hideTimer)
   if(!activeNote)return
   activeNote.button.setAttribute('aria-expanded','false')
   activeNote.panel.hidden=true
   activeNote=null
 }
-function showNote(button,panel){
-  clearTimeout(hideTimer)
-  if(activeNote?.button===button)return
+function toggleNote(button,panel){
+  if(activeNote?.button===button)return closeNote()
   closeNote()
   activeNote={button,panel}
   button.setAttribute('aria-expanded','true')
@@ -1133,12 +1091,12 @@ function showNote(button,panel){
   panel.style.top=(goUp ? rect.top-panel.offsetHeight-7 : rect.bottom+7)+'px'
   panel.style.left=Math.max(12,Math.min(innerWidth-panel.offsetWidth-12,rect.left))+'px'
 }
-function makeNote(id,record,school){
+function makeNote(id,record){
   const wrap=document.createElement('span')
   wrap.className='note-wrap'
   const button=document.createElement('button')
   button.type='button'
-  button.className=school?'venue-note school-note':'venue-note'
+  button.className='venue-note'
   button.textContent=record[+zh]
   button.setAttribute('aria-controls',id)
   button.setAttribute('aria-expanded','false')
@@ -1165,19 +1123,8 @@ function makeNote(id,record,school){
 }
 function bindNote(wrap,button,panel){
   wrap.append(button,panel)
-  wrap.onpointerenter=e=>{
-    if(e.pointerType==='mouse')showNote(button,panel)
-  }
-  wrap.onpointerleave=()=>{
-    if(activeNote?.button===button&&!wrap.contains(document.activeElement))hideTimer=setTimeout(closeNote,180)
-  }
-  wrap.onfocusout=e=>{if(activeNote?.button===button&&!wrap.contains(e.relatedTarget))closeNote()}
-  button.onfocus=()=>{if(button.matches(':focus-visible'))showNote(button,panel)}
-  button.onclick=e=>{
-    if(activeNote?.button===button && activeNote.pinned){closeNote();return}
-    showNote(button,panel)
-    activeNote.pinned=true
-  }
+  button.onclick=()=>toggleNote(button,panel)
+  wrap.onfocusout=e=>{if(activeNote?.button===button&&e.relatedTarget&&!wrap.contains(e.relatedTarget))closeNote()}
 }
 const termNotes={
   CAADRIA:{
@@ -1328,9 +1275,8 @@ function makeVenueTags(article,detail=false){
   badge.className='pub-type'
   badge.textContent=publicationTypes[kind][+zh]
   tags.append(badge)
-  const notes=[...(typeRows[key]||[])]
-  if(schoolRows[key])notes.push(['School lists','院校认定',schoolRows[key]])
-  notes.forEach((note,i)=>tags.append(makeNote((detail?'detail-':'list-')+article.id+'-'+i,note,note[2]===schoolRows[key])))
+  const notes=typeRows[key]||[]
+  notes.forEach((note,i)=>tags.append(makeNote((detail?'detail-':'list-')+article.id+'-'+i,note)))
   return tags
 }
 function updateVenueTags(){

@@ -403,11 +403,6 @@ html:lang(zh) h1>span{letter-spacing:-.035em;font-size:.86em}
 .pub-type{padding:2px 8px;background:var(--tag);color:white;border-radius:2px}
 .note-wrap{display:inline-flex}
 .venue-note{color:var(--tag);font-weight:600;letter-spacing:.01em}
-.venue-note.school-note{color:var(--muted);font-weight:500;gap:5px}
-.school-note::before{
-  content:"";width:13px;height:13px;background:currentColor;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4'%3E%3Cpath d='m1 5 7-3.7L15 5v.5H1zM3 7v6M8 7v6M13 7v6M.5 14.5h15'/%3E%3C/svg%3E") center/contain no-repeat
-}
 .venue-note:is(:hover,:focus-visible,[aria-expanded="true"]){text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
 .rank-panel{position:fixed;z-index:20;width:min(355px,calc(100vw - 24px));overflow:auto;overscroll-behavior:contain;padding:14px 17px;background:var(--paper);box-shadow:0 5px 32px #0002,0 0 2px #0003;border-radius:6px;letter-spacing:0;text-align:left;font:400 13px/1.46 var(--sans);color:var(--text)}
 .rank-panel a,.rank-panel strong,.rank-panel a span{display:block}
@@ -419,7 +414,7 @@ html:lang(zh) h1>span{letter-spacing:-.035em;font-size:.86em}
 #teaching .explained-term{width:fit-content}
 .explained-term button.term-trigger{
   font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;white-space:nowrap;
-  cursor:help;text-decoration:underline dotted;text-underline-offset:.23em;
+  cursor:pointer;text-decoration:underline dotted;text-underline-offset:.23em;
   text-decoration-color:color-mix(in srgb,currentColor 50%,transparent)
 }
 .explained-term button.term-trigger:is(:hover,:focus-visible,[aria-expanded="true"]){
@@ -462,7 +457,7 @@ html:lang(zh) .education-ranks a>span:last-child b{font-size:16px}
 .type-ea{--tag:#695683;--tint:#d2bee9}
 .type-thesis{--tag:#47484c;--tint:#cacbd0}
 [data-theme="dark"] .pub-type{color:#141414;background:var(--tint)}
-[data-theme="dark"] .venue-note:not(.school-note){color:var(--tint)}
+[data-theme="dark"] .venue-note{color:var(--tint)}
 [data-theme="dark"] .rank-panel{background:#232323;box-shadow:0 6px 28px #0009,0 0 2px #fff4}
 html:lang(zh) .pub-type{letter-spacing:.04em}
 .records h3{margin:0;font-size:clamp(23px,2vw,35px)}
