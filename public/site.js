@@ -1254,6 +1254,8 @@ function addEducationRanks(){
   })
 }
 addEducationRanks()
+const mentorLinks=$('.mentor-links')
+if(mentorLinks)bindNote(mentorLinks,$('button',mentorLinks),$('.mentor-panel',mentorLinks))
 document.addEventListener('pointerdown',event=>{
   if(activeNote && !activeNote.button.parentElement.contains(event.target))closeNote()
 })
