@@ -794,7 +794,7 @@ html:lang(zh) #cv :is(h3,h4){letter-spacing:0}
  #education .cv-entry{--mark-size:clamp(34px,10vw,40px);--mark-gap:12px}
  #education .term-trigger,#education .cv-role,#education .cv-entry:first-child .cv-desc:first-child{text-wrap:balance}
  #education .cv-role span:last-child,html:lang(zh) #education .cv-role span{white-space:nowrap}
- #education .cv-supervisors{font-size:clamp(13px,4vw,15px);column-gap:.6em}
+ #education .cv-supervisors{column-gap:.6em}
  .cv-group h3{font-size:22px}
  .cv-place,#cv .cv-date{grid-area:auto;text-align:left;font-size:13px;color:var(--muted)}
  .cv-org{font-size:17px;order:0}
@@ -805,7 +805,8 @@ html:lang(zh) #cv :is(h3,h4){letter-spacing:0}
  .cv-extra{order:3}
  .cv-list{gap:20px}
  .cv-group>.cv-list{margin-inline-start:clamp(14px,4vw,24px)}
- .cv-actions,.cv-extra{font-size:14px}
+ .cv-actions{font-size:14px}
+ .cv-extra{font-size:clamp(13px,4vw,14px)}
  .practice-task{flex-wrap:wrap;gap:2px 10px}
  #cv .practice-task time{font-size:12px}
  .proof-head{padding:8px 10px 8px 16px;gap:8px}
