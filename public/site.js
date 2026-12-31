@@ -1249,7 +1249,7 @@ function addTermNotes(){
   })
 }
 addTermNotes()
-// Each row links to its dated source. The two domestic rankings cover different programmes.
+// The same institutional and subject rankings apply across degree levels.
 const educationRanks={
   university:{
     label:['University overall','大学综合排名'],source:['QS World University Rankings · 2027','QS 世界大学排名 · 2027'],
@@ -1264,12 +1264,8 @@ const educationRanks={
     rank:42,url:'https://cis.seu.edu.cn/_upload/article/files/6e/4e/7c4c0d2b433b8c6514b4e8624886/ac5c4a1c-0e70-493b-84ad-50d115ef9d73.pdf#page=1'
   },
   subject:{
-    label:['Architecture · Discipline','建筑学 · 学科'],source:['ShanghaiRanking’s Best Chinese Subjects · 2026','软科中国最好学科排名 · 2026'],
+    label:['Architecture by Discipline','建筑学学科排名'],source:['ShanghaiRanking’s Best Chinese Subjects · 2026','软科中国最好学科排名 · 2026'],
     rank:1,domestic:true,url:'https://www.shanghairanking.cn/rankings/bcsr/2026/0813'
-  },
-  major:{
-    label:['Architecture · Undergraduate','建筑学 · 本科专业'],source:['ShanghaiRanking’s Best Chinese Majors · 2026','软科中国大学专业排名 · 2026'],
-    rank:1,domestic:true,url:'https://www.shanghairanking.cn/rankings/bcmr/2026/082801'
   }
 }
 function addEducationRanks(){
