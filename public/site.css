@@ -725,6 +725,21 @@ img,video,.front-enter,.brand,.reel-stage,.photo,.chevron,.thumbs button,#reel-p
 .cv-group h3{font:600 clamp(21px,1.64vw,25px)/1.18 var(--sans);letter-spacing:-.035em;max-width:16ch}
 .cv-list{display:grid;gap:clamp(18px,1.55vw,24px)}
 .cv-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px clamp(22px,3vw,48px)}
+#education .cv-entry{
+  position:relative;--mark-size:clamp(42px,3.55vw,52px);--mark-gap:clamp(13px,1.15vw,18px);
+  min-height:calc(var(--mark-size) + 4px)
+}
+.school-mark{
+  position:absolute;inset-inline-start:calc(-1 * (var(--mark-size) + var(--mark-gap)));top:2px;
+  width:var(--mark-size);aspect-ratio:1;display:grid;place-items:center;
+  background:#fff;border-radius:18%;pointer-events:none
+}
+.school-mark img{width:100%;height:100%;object-fit:contain}
+/* Display only the symbol at the left of the official PolyU lockup. */
+.school-mark img[data-symbol="polyu"]{
+  height:99%;object-fit:cover;object-position:left center
+}
+:root[data-theme="dark"] .school-mark{box-shadow:0 0 0 3px #fff}
 .cv-org{font:700 clamp(17px,1.38vw,21px)/1.32 var(--sans);letter-spacing:-.015em;text-wrap:pretty}
 .cv-role{font-size:clamp(15px,1.14vw,18px);line-height:1.42;font-style:italic;grid-column:1;letter-spacing:-.008em;color:var(--text)}
 .cv-place,#cv .cv-date{text-align:right;white-space:nowrap;font-size:clamp(14px,1.06vw,16px);line-height:1.45;font-variant-numeric:tabular-nums}
@@ -760,11 +775,17 @@ html:lang(zh) #cv :is(h3,h4){letter-spacing:0}
 @media(max-width:940px){
  .cv-group{grid-template-columns:minmax(0,1fr);gap:14px}
  .cv-group>.cv-list{margin-inline-start:var(--group-inset);min-width:0}
+ #education .cv-entry{padding-inline-start:calc(var(--mark-size) + var(--mark-gap))}
+ .school-mark{inset-inline-start:0}
  .cv-group h3{max-width:none;font-size:23px}
  .cv-group+.cv-group{margin-top:38px}
 }
 @media(max-width:640px){
  .cv-entry{grid-template-columns:minmax(0,1fr);gap:4px}
+ #education .cv-entry{--mark-size:clamp(34px,10vw,40px);--mark-gap:12px}
+ #education .term-trigger,#education .cv-role,#education .cv-entry:first-child .cv-desc:first-child{text-wrap:balance}
+ #education .cv-role span:last-child{white-space:nowrap}
+ #education .cv-supervisors{font-size:clamp(13px,4vw,15px);column-gap:.6em}
  .cv-group h3{font-size:22px}
  .cv-place,#cv .cv-date{grid-area:auto;text-align:left;font-size:13px;color:var(--muted)}
  .cv-org{font-size:17px;order:0}
