@@ -78,7 +78,7 @@ nav{gap:clamp(18px,2.4vw,45px)}
 section,[id]{scroll-margin-top:30px}
 section{margin-top:var(--space)}
 p,h1,h2,h3,h4,figure{margin:0}
-h1,h2,h3,h4,.intro,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.045em;text-wrap:balance}
+h1,h2,h3,h4,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.045em;text-wrap:balance}
 #about{
   display:grid;grid-template-columns:minmax(0,37fr) minmax(0,56fr);
   gap:clamp(34px,3.6vw,60px) 7%;align-items:start;margin-top:clamp(26px,3.2vw,54px)
@@ -105,18 +105,22 @@ h1,h2,h3,h4,.intro,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.04
 .links a{white-space:nowrap}
 .links .profile-pair{display:inline-flex;column-gap:inherit}
 .research-intro{align-self:start;padding-top:clamp(18px,2vw,34px)}
-.discipline{display:flex;flex-wrap:wrap;column-gap:1em;overflow:hidden;font-size:clamp(13px,1vw,16px);line-height:1.45;color:var(--muted);margin-bottom:14px}
+.discipline{display:flex;flex-wrap:wrap;column-gap:1em;overflow:hidden;font-size:clamp(12px,.96vw,16px);line-height:1.45;color:var(--muted);margin-bottom:14px}
 .discipline span{position:relative;white-space:nowrap}
 .discipline span+span::before{content:"·";position:absolute;right:100%;width:1em;text-align:center}
-.intro{font-size:clamp(22px,2.02vw,34px);line-height:1.22;letter-spacing:-.032em;text-wrap:balance}
-.statement,.copy p{color:var(--text);text-wrap:pretty}
-.statement{font-size:clamp(15px,1.16vw,19px);line-height:1.56;margin-top:16px}
+.intro{font-size:clamp(20px,1.87vw,31.5px);font-weight:500;line-height:1.18;letter-spacing:-.025em}
+.statement{max-width:64ch;margin-top:clamp(24px,1.7vw,30px);font-size:clamp(15px,1.16vw,19px);line-height:1.68;color:var(--muted)}
+.statement p{text-wrap:balance}
+.statement p+p{margin-top:.6875rem}
+.statement span{color:var(--ink);font-weight:500}
+.statement:lang(en) span{display:inline-block}
 @media(max-width:1050px){
  #about{column-gap:5%;grid-template-columns:minmax(0,41fr) minmax(0,54fr)}
  .profile{gap:22px;grid-template-columns:150px minmax(0,1fr) auto}
  .affiliation{padding-right:0}
  .nickname,.identity{font-size:14px}
  .research-intro{padding-top:0}
+ .intro{font-size:max(19.5px,2.05vw)}
 }
 @media(max-width:940px){
  #about{grid-template-columns:1fr;row-gap:30px}
@@ -128,9 +132,10 @@ h1,h2,h3,h4,.intro,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.04
  .identity strong{margin-bottom:0}
  .links{margin-top:10px;column-gap:17px}
  .research-intro{display:grid;grid-template-columns:1fr 1fr;column-gap:5%;align-items:start}
- .research-intro .discipline{grid-column:1/-1;margin-bottom:10px}
- .intro{font-size:clamp(21px,2.7vw,25px);text-wrap:pretty}
- .statement{margin-top:0;font-size:15px;line-height:1.5}
+ .research-intro .discipline{grid-column:1/-1;margin-bottom:10px;font-size:13px}
+ .intro{font-size:clamp(22px,3.15vw,28px)}
+ .intro br{display:none}
+ .statement{margin-top:0}
 }
 @media(min-width:665px) and (max-width:840px){
  body>header{--control-gap:clamp(20px,3.5vw,28px);padding-block:17px;flex-wrap:nowrap;gap:var(--control-gap)}
@@ -151,8 +156,8 @@ h1,h2,h3,h4,.intro,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.04
  .profile .links{margin-top:10px;column-gap:16px}
  .research-intro{display:block}
  .research-intro .discipline{line-height:1.4;margin-bottom:9px}
- .intro{font-size:clamp(21px,5vw,25px);text-wrap:balance}
- .statement{margin-top:11px}
+ .intro{font-size:clamp(22px,5.8vw,26px)}
+ .statement{margin-top:1.5rem}
 }
 @media(max-width:410px){
  #about .links{font-size:13px;column-gap:11px}
@@ -227,8 +232,8 @@ time{font-variant-numeric:tabular-nums;padding-top:2px}#cv time{font-size:13px}
 .dispatch .row{display:grid;grid-template-columns:var(--indent) minmax(0,1fr) clamp(112px,13vw,200px);gap:0;margin-bottom:20px;line-height:1.48;align-items:baseline}
 .dispatch .row>div{display:contents}
 .dispatch .row>div>span{max-width:90ch;text-wrap:pretty;color:var(--text)}
-html:lang(en) .dispatch [lang="zh-Hans"],
-html:lang(zh) .dispatch [lang="en"]{display:none}
+html:lang(en) :is(.research-intro,.dispatch) [lang="zh-Hans"],
+html:lang(zh) :is(.research-intro,.dispatch) [lang="en"]{display:none}
 #news .term-trigger{
   text-decoration:underline dotted;
   text-decoration-color:color-mix(in srgb,currentColor 32%,transparent)
@@ -382,7 +387,7 @@ html:lang(zh) .design-vision{line-height:1.42;letter-spacing:0}
 }
 .project-link{text-align:left;text-wrap:balance;letter-spacing:inherit}
 .records h3{font-size:clamp(26px,2.35vw,42px);margin:12px 0;letter-spacing:-.045em;line-height:1.13}
-.copy p{font-size:clamp(15px,1.1vw,18px);text-wrap:balance}
+.copy p{color:var(--text);font-size:clamp(15px,1.1vw,18px);text-wrap:balance}
 .studio-credit{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 12px;max-width:54ch;text-wrap:pretty}
 .copy .studio-credit span{display:block;text-wrap:pretty}
 .copy .studio-credit span:first-child{color:var(--text);font-weight:500}
@@ -505,8 +510,8 @@ dialog button:hover{color:#ccc}
 .close{display:block;font-size:30px;width:48px;height:48px;margin-left:auto}
 .bar{justify-content:center;gap:20px;margin:8px 0;font-size:14px;text-align:center}
 body:has(dialog[open]){overflow:hidden}
-html:lang(zh) :is(h2,h3,h4,.intro,.bio,.title){letter-spacing:0;line-height:1.38}
-html:lang(zh) .statement,html:lang(zh) .copy p{line-height:1.85}
+html:lang(zh) :is(h2,h3,h4,.bio,.title){letter-spacing:0;line-height:1.38}
+html:lang(zh) .copy p{line-height:1.85}
 @media(min-width:1500px){.row{font-size:18px}}
 @media(max-width:1100px){
 
