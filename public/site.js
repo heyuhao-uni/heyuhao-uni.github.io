@@ -407,6 +407,7 @@ function openPicker(open){
       const b=document.createElement('button')
       const img=new Image()
       img.alt=''
+      if(item.image)img.dataset.key=item.image
       b.classList.toggle('is-clip',!!item.clip)
       img.src=reelPoster(item)
       b.append(img)
@@ -497,8 +498,8 @@ function inheritCover(){
 }
 function matchProjectView(){
   const item=reelItems[reelIndex]
-  if(!item.fromCover)return
-  const fig=$(item.to+' figure[data-photos]')
+  if(!item.fromCover || item.to.startsWith('#paper/'))return
+  const fig=document.getElementById(item.to.slice(1))?.querySelector('figure[data-photos]')
   if(fig && photos(fig).includes(item.image))selectPhoto(fig,item.image)
 }
 stage.addEventListener('click',matchProjectView)

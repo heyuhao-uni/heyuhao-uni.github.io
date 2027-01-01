@@ -105,7 +105,9 @@ h1,h2,h3,h4,.intro,.bio,.title{font:400 1em/1.06 var(--sans);letter-spacing:-.04
 .links a{white-space:nowrap}
 .links .profile-pair{display:inline-flex;column-gap:inherit}
 .research-intro{align-self:start;padding-top:clamp(18px,2vw,34px)}
-.discipline{font-size:clamp(13px,1vw,16px);line-height:1.45;color:var(--muted);margin-bottom:14px;text-wrap:balance}
+.discipline{display:flex;flex-wrap:wrap;column-gap:1em;overflow:hidden;font-size:clamp(13px,1vw,16px);line-height:1.45;color:var(--muted);margin-bottom:14px}
+.discipline span{position:relative;white-space:nowrap}
+.discipline span+span::before{content:"·";position:absolute;right:100%;width:1em;text-align:center}
 .intro{font-size:clamp(22px,2.02vw,34px);line-height:1.22;letter-spacing:-.032em;text-wrap:balance}
 .statement,.copy p{color:var(--text);text-wrap:pretty}
 .statement{font-size:clamp(15px,1.16vw,19px);line-height:1.56;margin-top:16px}
@@ -212,6 +214,7 @@ body.entering .reel-frame :is(.chevron,.slide-position){opacity:var(--bio-arriva
 .cover .credit strong{display:block;font-size:clamp(15px,1.18vw,19px);font-weight:500;letter-spacing:-.02em}
 .cover .credit span{display:block;margin-top:5px;color:var(--muted);font-size:13px}
 #reel-picker{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:16px}
+#reel-picker:has(>button:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}
 #reel-picker img{aspect-ratio:16/9;object-fit:cover}
 #reel-picker [aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
 #reel-picker button:hover{opacity:.8}
@@ -622,6 +625,9 @@ html:lang(zh) .front-fields{letter-spacing:.06em}
  .front-fields{font-size:clamp(14px,3.7vw,20px);margin-left:2px}
  .front-id{top:10vh}
  .front-images::after{background:linear-gradient(0deg,rgba(255,255,255,.96),rgba(255,255,255,.82) 20%,transparent 42%)}
+ .front-images:has(.is-active img[data-key="citycure-hong-kong"])::after{
+   background:linear-gradient(0deg,#fff,#fffc 7%,transparent 14%),radial-gradient(ellipse 101% 21% at 15% 87%,#ffff 5%,#fffd 48%,transparent 82%)
+ }
  .front-caption{bottom:calc(var(--bottom) + 47px);max-width:calc(100% - var(--edge)*2);min-height:34px}
  .front-down{left:var(--edge);transform:none;width:26px}
  .front-enter:hover .front-down{transform:translateY(3px)}
@@ -859,6 +865,9 @@ html:lang(zh) #cv .cv-org{letter-spacing:0}
 
 .reel-stage .arrival{object-position:var(--focus) center}
 .reel-stage .arrival[data-key="plans"]{object-position:var(--focus) 72%}
+.front-slide img[data-key="citycure-hong-kong"],
+.reel-stage .arrival[data-key="citycure-hong-kong"],
+#reel-picker img[data-key="citycure-hong-kong"]{object-position:var(--focus,100%) 100%}
 
 #shared .pub-preview img{object-fit:cover;object-position:68% 50%}
 #paper-asset video{cursor:pointer}
